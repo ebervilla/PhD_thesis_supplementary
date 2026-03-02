@@ -1,0 +1,92 @@
+##############################################################################
+# TnSeq Tn5 Pipeline Configuration
+# Read1 Analysis: Trimming → Alignment → Insertion-site counting
+##############################################################################
+
+# ---------------------------------------------------------------------------
+# Sample metadata
+# ---------------------------------------------------------------------------
+# Path to a TSV with columns: sample  read1  [read2]
+# read1 and read2 are paths to raw FASTQ files (gzip-compressed supported).
+# read2 is optional; leave empty or omit for single-end runs.
+samples: "config/samples.tsv"
+
+# ---------------------------------------------------------------------------
+# Reference genome
+# ---------------------------------------------------------------------------
+genome:
+  fasta: "resources/genome.fa"          # Path to reference genome FASTA
+  bowtie2_index: "resources/bowtie2_index/genome"  # Prefix for Bowtie2 index
+  # If bowtie2_index doesn't exist the pipeline will build it from 'fasta'.
+
+# ---------------------------------------------------------------------------
+# Transposon / adapter sequences
+# ---------------------------------------------------------------------------
+transposon:
+  # Tn5 Mosaic End (ME) sequence present at the 5' end of Read1.
+  # Default is the canonical Tn5 ME: AGATGTGTATAAGAGACAG
+  me_sequence: "AGATGTGTATAAGAGACAG"
+
+  # Minimum read length to keep after trimming (bp).
+  min_length: 18
+
+  # Maximum error rate allowed when matching adapter (0–1).
+  error_rate: 0.1
+
+  # Minimum overlap between read and adapter sequence (bp).
+  overlap: 10
+
+# ---------------------------------------------------------------------------
+# Alignment (Bowtie2)
+# ---------------------------------------------------------------------------
+bowtie2:
+  # Extra Bowtie2 flags.  --very-sensitive is a safe default.
+  extra: "--very-sensitive --no-unal"
+
+  # Minimum MAPQ score to retain an alignment.
+  min_mapq: 20
+
+# ---------------------------------------------------------------------------
+# Deduplication
+# ---------------------------------------------------------------------------
+dedup:
+  # true  → remove PCR duplicates with Picard/samtools markdup
+  # false → keep all reads (useful for low-complexity libraries)
+  remove_duplicates: true
+
+# ---------------------------------------------------------------------------
+# Insertion-site counting
+# ---------------------------------------------------------------------------
+counting:
+  # Which read-end defines the insertion site.
+  # "5prime" (default) uses the 5' end of the aligned read (most common).
+  # "3prime" uses the 3' end.
+  insertion_end: "5prime"
+
+  # Tn5 introduces a 9-bp target-site duplication; shift the 5' coordinate
+  # by this many bases to obtain the exact insertion point.
+  # Set to 0 to disable shifting.
+  tsd_offset: 0          # Tn5 TSD = 9 bp; set to 4 or 5 if you want center
+
+  # Minimum number of reads at a site to include in the final table.
+  min_reads: 1
+
+  # Strand-specific counting.
+  # "both"    → pool both strands
+  # "forward" → only forward-strand reads
+  # "reverse" → only reverse-strand reads
+  strand: "both"
+
+# ---------------------------------------------------------------------------
+# Resource limits
+# ---------------------------------------------------------------------------
+threads:
+  trimming:  4
+  alignment: 8
+  sorting:   4
+  dedup:     4
+
+# ---------------------------------------------------------------------------
+# Output
+# ---------------------------------------------------------------------------
+output_dir: "results"

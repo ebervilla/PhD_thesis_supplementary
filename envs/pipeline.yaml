@@ -1,0 +1,9 @@
+name: tnseq_pipeline
+channels:
+  - conda-forge
+  - bioconda
+  - defaults
+dependencies:
+  - snakemake-minimal=8.5
+  - python=3.11
+  - pandas=2.2

@@ -1,0 +1,8 @@
+name: tnseq_trim
+channels:
+  - conda-forge
+  - bioconda
+  - defaults
+dependencies:
+  - cutadapt=4.7
+  - python=3.11
